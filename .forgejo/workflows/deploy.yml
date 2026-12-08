@@ -28,23 +28,28 @@ jobs:
 
     steps:
       - name: Checkout code
+        id: checkout
         uses: actions/checkout@v4
 
       - name: Setup Node.js
+        id: node
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
       - name: Install dependencies
+        id: deps
         run: npm ci
 
       - name: Run linter
+        id: lint
         run: npm run lint
 
       # ── CI gate only: catches syntax/type errors before we touch the VPS ──
       # The build output is NOT transferred; the server builds its own copy so
       # that native modules (bcrypt, etc.) are compiled for the VPS OS/glibc.
       - name: Build Next.js (CI gate — not deployed)
+        id: gate
         run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: https://juriste-droit-du-travail.com
@@ -70,6 +75,7 @@ jobs:
       # against the VPS glibc — avoids 400 errors on _next/static caused by
       # a crashed Next.js process due to incompatible pre-built binaries.
       - name: Transfer source to VPS
+        id: transfer
         run: |
           set -euo pipefail
           SUDO=""; [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1 && SUDO="sudo"
@@ -101,6 +107,7 @@ jobs:
 
       # ── Build + deploy on the VPS ──────────────────────────────────────────
       - name: Build and deploy on server
+        id: deploy
         env:
           NEXT_PUBLIC_SITE_URL: https://juriste-droit-du-travail.com
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -156,7 +163,7 @@ jobs:
              DUERP_PDF_PRIVATE_PATH='$DUERP_PDF_PRIVATE_PATH' \
              DIGITAL_DUERP_SALES_ENABLED='$DIGITAL_DUERP_SALES_ENABLED' \
              DOCUMENT_STORE_ENABLED='$DOCUMENT_STORE_ENABLED' \
-             bash -s" << 'EOF'
+             bash -s" 2>&1 << 'EOF' | tee /tmp/remote.log
             set -eo pipefail
 
             setup_node() {
@@ -430,6 +437,7 @@ jobs:
 
       # ── Public HTTPS health check ──────────────────────────────────────────
       - name: Health check (public HTTPS)
+        id: health
         run: |
           set -euo pipefail
           for URL in "https://juriste-droit-du-travail.com" "https://www.juriste-droit-du-travail.com"; do
@@ -448,3 +456,21 @@ jobs:
             fi
             echo "✅ $URL est en ligne (HTTP 200)"
           done
+
+      # ── Rapport (branche deploy-output) : Forgejo n'expose pas les logs par l'API ──
+      - name: Publish run report
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "checkout=${{ steps.checkout.outcome }} node=${{ steps.node.outcome }} deps=${{ steps.deps.outcome }} lint=${{ steps.lint.outcome }}"
+            echo "gate=${{ steps.gate.outcome }} transfer=${{ steps.transfer.outcome }} deploy=${{ steps.deploy.outcome }} health=${{ steps.health.outcome }}"
+            echo "--- sortie serveur (fin) ---"
+            tail -n 80 /tmp/remote.log 2>/dev/null || echo "(pas de sortie serveur)"
+          } > report.txt
+          git config --global user.email ci@local; git config --global user.name ci
+          rm -rf /tmp/rp && mkdir /tmp/rp && cp report.txt /tmp/rp/ && cd /tmp/rp && git init -q -b deploy-output && git add . && git commit -qm report
+          git push -f "https://x-access-token:${TOKEN}@${SERVER#https://}/${REPO}.git" deploy-output 2>&1 | tail -1 || true
