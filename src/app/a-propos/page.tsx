@@ -5,13 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "À propos de Loubna Abouz Manta | Juriste Droit du Travail",
+  title: "À propos | Juriste Droit du Travail",
   description: "Découvrez mon parcours de juriste en droit du travail et ma spécialisation en prévention des risques professionnels, DUERP et risques psychosociaux (RPS).",
   alternates: {
     canonical: "https://juriste-droit-du-travail.com/a-propos",
   },
   openGraph: {
-    title: "À propos de Loubna Abouz Manta | Juriste Droit du Travail",
+    title: "À propos | Juriste Droit du Travail",
     description: "Découvrez mon parcours de juriste en droit du travail et ma spécialisation en prévention des risques professionnels, DUERP et risques psychosociaux (RPS).",
     url: "https://juriste-droit-du-travail.com/a-propos",
     siteName: "Loubna Abouz Manta - Juriste en Droit du Travail",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "À propos de Loubna Abouz Manta | Juriste Droit du Travail",
+    title: "À propos | Juriste Droit du Travail",
     description: "Découvrez mon parcours de juriste en droit du travail et ma spécialisation en prévention des risques professionnels, DUERP et risques psychosociaux (RPS).",
   },
 };
@@ -61,7 +61,7 @@ export default function AProposPage() {
             <span className="text-or-500">À propos</span>
           </nav>
           <h1 className="font-serif text-[clamp(2.4rem,5vw,3.8rem)] font-semibold text-white leading-[1.12] max-w-2xl">
-            Loubna Abouz Manta
+            À propos
           </h1>
           <p className="text-white/85 text-[1rem] max-w-[500px] mt-5 leading-[1.8] whitespace-pre-line">
             {`Spécialisée en prévention des risques professionnels et en accompagnement des situations sensibles, j'interviens en amont des procédures pour sécuriser les décisions et apporter de la clarté. J'accompagne à la fois les salariés et les employeurs dans la compréhension et la gestion de leurs situations professionnelles.`}
@@ -96,9 +96,6 @@ export default function AProposPage() {
               </div>
 
               <div className="mt-10 bg-encre-950 rounded-sm p-6">
-                <p className="font-serif text-white font-semibold text-sm mb-0.5">
-                  Loubna Abouz Manta
-                </p>
                 <p className="text-or-500 text-[0.65rem] tracking-[0.15em] uppercase font-medium">
                   Juriste · Droit du Travail
                 </p>

@@ -37,7 +37,7 @@ export default function CGVNumeriquePage() {
             <h2 className="font-serif text-xl font-semibold text-encre-900 mb-3">Article 3 — Prix</h2>
             <p>
               Les prix sont indiqués en euros (€) toutes taxes comprises. Le paiement s'effectue
-              en ligne via le prestataire de paiement SumUp, par carte bancaire.
+              en ligne par carte bancaire, via un prestataire de paiement sécurisé.
             </p>
           </section>
 

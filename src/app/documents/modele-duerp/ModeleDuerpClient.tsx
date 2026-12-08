@@ -130,7 +130,7 @@ export default function ModeleDuerpClient() {
                 Conditions de vente
               </h3>
               <ul className="text-sm text-encre-700 space-y-2">
-                <li>• Paiement sécurisé via SumUp (carte bancaire)</li>
+                <li>• Paiement sécurisé (carte bancaire)</li>
                 <li>• Téléchargement disponible immédiatement après confirmation du paiement</li>
                 <li>• Lien de téléchargement valable 72 heures, 3 téléchargements maximum</li>
                 <li>• Document numérique — <strong>aucun remboursement</strong> après téléchargement</li>
@@ -244,7 +244,7 @@ export default function ModeleDuerpClient() {
 
               <div className="mt-6 pt-6 border-t border-encre-200">
                 <p className="text-xs text-encre-500 text-center">
-                  🔒 Paiement 100% sécurisé par SumUp<br />
+                  🔒 Paiement 100% sécurisé<br />
                   Vos données ne sont jamais partagées.
                 </p>
               </div>

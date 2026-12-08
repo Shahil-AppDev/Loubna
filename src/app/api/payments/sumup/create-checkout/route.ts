@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
       {
         error: isConfig
           ? "Paiement non configuré sur le serveur."
-          : `Erreur SumUp : ${msg}`,
+          : "Erreur lors de la création du paiement. Veuillez réessayer.",
       },
       { status: 502 }
     );

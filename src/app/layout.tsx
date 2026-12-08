@@ -44,9 +44,6 @@ export default function RootLayout({
         telephone: SITE_CONFIG.phone,
         address: {
           "@type": "PostalAddress",
-          streetAddress: "45 rue des Mines",
-          addressLocality: "Audincourt",
-          postalCode: "25400",
           addressCountry: "FR",
         },
         knowsAbout: [

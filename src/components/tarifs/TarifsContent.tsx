@@ -330,7 +330,7 @@ export default function TarifsContent() {
         <div className="container-main py-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { icon: "💳", label: "Paiement sécurisé", desc: "Par carte bancaire via SumUp (paiement 100% sécurisé)" },
+              { icon: "💳", label: "Paiement sécurisé", desc: "Par carte bancaire (paiement 100% sécurisé)" },
               { icon: "📧", label: "Confirmation immédiate", desc: "Reçu par e-mail dès la commande validée" },
               { icon: "🔒", label: "Confidentialité garantie", desc: "Vos informations sont traitées avec la plus stricte discrétion" },
             ].map((item) => (
@@ -405,7 +405,7 @@ export default function TarifsContent() {
               </h3>
               <ul className="space-y-2.5">
                 {[
-                  "Paiement en ligne sécurisé par carte bancaire (SumUp)",
+                  "Paiement en ligne sécurisé par carte bancaire",
                   "Facturation envoyée par e-mail après chaque prestation",
                   "Devis personnalisé sous 48h pour les prestations sur mesure",
                 ].map((line) => (

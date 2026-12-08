@@ -198,7 +198,7 @@ export async function sendDigitalAdminEmail(
         { label: "E-mail", value: data.customerEmail },
         { label: "Montant", value: amountLabel },
         { label: "Statut", value: data.status },
-        { label: "Référence SumUp", value: data.checkoutReference },
+        { label: "Référence de paiement", value: data.checkoutReference },
         { label: "Transaction", value: data.transactionId || "N/A" },
       ])}
     `)}
@@ -219,7 +219,7 @@ export async function sendDigitalAdminEmail(
     `E-mail : ${data.customerEmail}`,
     `Montant : ${amountLabel}`,
     `Statut : ${data.status}`,
-    `Référence SumUp : ${data.checkoutReference}`,
+    `Référence de paiement : ${data.checkoutReference}`,
     `Transaction : ${data.transactionId || "N/A"}`,
   ]);
 

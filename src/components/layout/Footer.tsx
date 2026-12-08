@@ -75,10 +75,7 @@ export default function Footer() {
                   />
                 </div>
                 <div>
-                  <p className="font-serif text-white font-semibold leading-tight text-[0.95rem] md:text-base">
-                    Loubna Abouz Manta
-                  </p>
-                  <p className="text-[0.55rem] md:text-[0.6rem] text-or-500 tracking-[0.12em] uppercase mt-0.5">
+                  <p className="text-[0.65rem] md:text-[0.7rem] text-or-500 tracking-[0.12em] uppercase">
                     Juriste · Droit du travail
                   </p>
                 </div>
