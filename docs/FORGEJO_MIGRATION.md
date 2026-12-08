@@ -1,15 +1,20 @@
 # Migration vers Forgejo (git.shahilapp.tech) — état et audit
 
-## Statut : migration NON effectuée
+## Statut
 
-La session Claude Code (conteneur cloud) n'a pas pu atteindre Forgejo :
+- Dépôt privé créé : https://git.shahilapp.tech/ShahilAppDev/loubna (branche par défaut `main`).
+- Copie complète vérifiée : 10 branches avec SHA identiques à GitHub, historique complet (232 commits sur `main`), aucun tag, pas de Git LFS.
+  Un clone Forgejo passe `npm ci`, `tsc --noEmit` et `npm run build`.
+- Remotes : `origin` = GitHub (inchangé), `forgejo` = Forgejo. Aucune bascule faite.
+- CI/CD Forgejo : workflow prêt dans `.forgejo/workflows/deploy.yml`, déclenchement **manuel** (`workflow_dispatch`) tant que
+  le runner et les secrets ne sont pas en place et que la bascule n'est pas validée.
 
-- `ssh` n'est pas installé dans le conteneur et aucune clé SSH / aucun token Forgejo n'est présent dans l'environnement ;
-- l'accès HTTPS sortant vers `git.shahilapp.tech` est refusé par le proxy réseau (HTTP 403 sur CONNECT) ;
-- l'accès GitHub est limité au dépôt `shahil-appdev/loubna`.
-
-Aucun dépôt Forgejo n'a été créé, aucun remote `forgejo` ajouté, `origin` est inchangé.
-Prérequis : autoriser l'hôte `git.shahilapp.tech` dans l'environnement, et fournir un accès (token ou clé de déploiement).
+### Activer le déploiement Forgejo
+1. Installer et enregistrer un runner `act_runner` (label `ubuntu-latest`) pouvant joindre le VPS en SSH.
+2. Créer les secrets du dépôt Forgejo (liste ci-dessous).
+3. Lancer le workflow à la main (Actions → Deploy to Hetzner VPS (Forgejo) → Run) et vérifier le site.
+4. Seulement ensuite : décommenter `push: branches: [main]` dans le workflow Forgejo et désactiver `.github/workflows/deploy.yml`
+   (sinon deux déploiements concurrents sur le même VPS).
 
 ## Audit du dépôt (réalisé)
 
@@ -48,13 +53,3 @@ Prérequis : autoriser l'hôte `git.shahilapp.tech` dans l'environnement, et fou
   `POSTGRES_*`, `SESSION_SECRET`, `DUERP_PDF_PRIVATE_PATH`, `DIGITAL_DUERP_SALES_ENABLED`, `DOCUMENT_STORE_ENABLED` ;
 - URLs `github.com` codées en dur : `deploy-to-vps.sh`, `SETUP-SSH-KEY.md`, `GITHUB-SECRETS.md`, `README-DEPLOYMENT.md` ;
 - ne pas basculer le déploiement tant que le workflow Forgejo n'a pas été testé en parallèle.
-
-## Procédure à exécuter une fois l'accès disponible
-
-```bash
-git remote add forgejo git@git.shahilapp.tech:ShahilAppDev/loubna.git   # dépôt privé vide créé au préalable
-git push forgejo --all && git push forgejo --tags
-git ls-remote forgejo   # comparer les SHA avec origin
-git clone git@git.shahilapp.tech:ShahilAppDev/loubna.git /tmp/check && cd /tmp/check \
-  && npm ci && npx tsc --noEmit && npm run build   # Node 20
-```
