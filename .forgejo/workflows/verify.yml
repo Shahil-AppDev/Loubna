@@ -1,0 +1,32 @@
+# Vérification publique en lecture seule (curl des pages de production).
+name: Verify production (read-only)
+on:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify
+        env:
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          D=https://juriste-droit-du-travail.com
+          {
+            for p in / /a-propos /tarifs /modalites /contact /services /rendez-vous /documents /faq /mentions-legales /politique-de-confidentialite /cgv-numerique; do
+              f=$(mktemp); code=$(curl -sS -L -m 30 -o "$f" -w "%{http_code}" "$D$p" || echo 000)
+              printf '%-32s HTTP %s | SumUp=%s Audincourt=%s rue-des-Mines=%s "Loubna Abouz Manta"(visible)=%s phone=%s email=%s\n' "$p" "$code" \
+                "$(grep -o -i 'sumup' "$f" | wc -l)" "$(grep -o -i 'audincourt' "$f" | wc -l)" "$(grep -o -i 'rue des mines' "$f" | wc -l)" \
+                "$(sed -e 's/<script[^>]*>.*<\/script>//g' "$f" | sed 's/<[^>]*>/ /g' | grep -o 'Loubna Abouz Manta' | wc -l)" \
+                "$(grep -o '06 59 11 11 08' "$f" | wc -l)" "$(grep -o 'louamjuristeconseil@gmail.com' "$f" | wc -l)"
+            done
+            echo "--- JSON-LD / meta de la home"
+            curl -sS -L -m 30 "$D/" | grep -o -E '"streetAddress"|"addressCountry":"[A-Z]+"|<link rel="canonical"[^>]*>|<meta property="og:title"[^>]*>' | sort | uniq -c
+            echo "--- nginx/headers"; curl -sSI -m 20 "$D/" | head -8
+          } > report.txt 2>&1
+          cat report.txt
+          git config --global user.email ci@local; git config --global user.name ci
+          rm -rf /tmp/rp && mkdir /tmp/rp && cp report.txt /tmp/rp/ && cd /tmp/rp && git init -q -b verify-output && git add . && git commit -qm report
+          git push -f "https://x-access-token:${TOKEN}@${SERVER#https://}/${REPO}.git" verify-output 2>&1 | tail -1 || true
