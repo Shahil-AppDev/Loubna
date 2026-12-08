@@ -1,24 +1,25 @@
 import LayoutShell from "@/components/layout/LayoutShell";
 import { getAssetPath } from "@/lib/basePath";
 import { SITE_CONFIG } from "@/lib/constants";
-import { DM_Sans, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 
 const GTM_ID = "GTM-WCG3KTXK";
 const GA_ID = "G-716SGS1GN5";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+// Polices auto-hébergées (latin) : le build ne dépend plus de fonts.googleapis.com
+const playfair = localFont({
+  src: [
+    { path: "./fonts/playfair-latin-normal.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/playfair-latin-italic.woff2", weight: "400 700", style: "italic" },
+  ],
   variable: "--font-playfair",
   display: "swap",
 });
 
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+const dmSans = localFont({
+  src: [{ path: "./fonts/dmsans-latin-normal.woff2", weight: "300 600", style: "normal" }],
   variable: "--font-dm-sans",
   display: "swap",
 });
