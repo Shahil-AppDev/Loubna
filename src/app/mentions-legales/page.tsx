@@ -39,7 +39,7 @@ export default function MentionsLegalesPage() {
             <ul>
               <li><strong>Nom :</strong> {SITE_CONFIG.name}</li>
               <li><strong>Qualité :</strong> {SITE_CONFIG.title}</li>
-              <li><strong>Adresse :</strong> {SITE_CONFIG.address}</li>
+              <li><strong>Adresse :</strong> {SITE_CONFIG.legalAddress}</li>
               <li><strong>Email :</strong> <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a></li>
               <li><strong>Téléphone :</strong> {SITE_CONFIG.phone}</li>
               <li><strong>SIREN :</strong> {SITE_CONFIG.siren}</li>

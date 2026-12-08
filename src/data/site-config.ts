@@ -6,9 +6,21 @@ export const SITE_CONFIG = {
   name: "Loubna Abouz Manta",
   title: "Juriste en droit du travail – Prévention des risques professionnels",
   url: "https://juriste-droit-du-travail.com",
+  // Source unique des coordonnées : modifier ici met à jour tout le site.
+  contact: {
+    email: "louamjuristeconseil@gmail.com",
+    phone: "06 59 11 11 08", // numéro affiché (à remplacer quand le nouveau numéro sera communiqué)
+    phoneHref: "tel:+33659111108", // lien cliquable correspondant
+    phoneIntl: "+33659111108", // format international (JSON-LD)
+  },
   email: "louamjuristeconseil@gmail.com",
   phone: "06 59 11 11 08",
-  address: "45 rue des Mines, 25400 Audincourt",
+  phoneHref: "tel:+33659111108",
+  phoneIntl: "+33659111108",
+  // Adresse affichée publiquement (client : ne plus afficher l'adresse postale)
+  address: "France",
+  // Adresse postale complète : réservée à la page Mentions légales (obligation LCEN)
+  legalAddress: "45 rue des Mines, 25400 Audincourt",
   hours: "Du lundi au jeudi : 10h–12h et 14h–18h · Vendredi : 10h–12h30",
   siret: "984 609 255 00018",
   siren: "984 609 255",

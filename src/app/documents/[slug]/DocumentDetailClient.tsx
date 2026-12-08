@@ -392,7 +392,7 @@ export default function DocumentDetailClient({ slug }: { slug: string }) {
                   )}
 
                   <div className="mt-4 pt-4 border-t border-encre-800 space-y-2 text-xs text-encre-500">
-                    <p className="flex items-center gap-2"><span>🔒</span> Paiement sécurisé SumUp</p>
+                    <p className="flex items-center gap-2"><span>🔒</span> Paiement sécurisé</p>
                     <p className="flex items-center gap-2"><span>⚡</span> Téléchargement immédiat</p>
                     <p className="flex items-center gap-2"><span>📧</span> Lien envoyé par e-mail</p>
                   </div>

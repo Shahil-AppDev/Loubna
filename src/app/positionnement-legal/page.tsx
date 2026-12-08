@@ -100,7 +100,7 @@ export default function PositionnementLegalPage() {
           <section>
             <h2 className="font-serif text-xl font-bold text-white mb-3">Paiements et remboursements</h2>
             <p className="mb-3">
-              Les paiements pour les documents numériques sont traités de manière sécurisée via SumUp.
+              Les paiements pour les documents numériques sont traités de manière sécurisée.
               Les données de carte bancaire ne sont jamais stockées sur nos serveurs.
             </p>
             <p>

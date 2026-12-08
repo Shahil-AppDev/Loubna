@@ -601,9 +601,6 @@ export default function ServicePage({ params }: Props) {
               "email": SITE_CONFIG.email,
               "address": {
                 "@type": "PostalAddress",
-                "streetAddress": "45 rue des Mines",
-                "addressLocality": "Audincourt",
-                "postalCode": "25400",
                 "addressCountry": "FR"
               }
             },

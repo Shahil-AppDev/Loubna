@@ -52,7 +52,7 @@ const CONTACT_ITEMS = [
   {
     icon: "💼",
     label: "LinkedIn",
-    value: "Loubna Abouz Manta",
+    value: "Voir le profil",
     href: SITE_CONFIG.linkedin,
     external: true,
   },
