@@ -212,8 +212,8 @@ jobs:
               cp "$DEPLOY_PATH/current/.env.local" "$TEMP/.env.local"
               echo "✓ .env.local copié depuis current"
             else
-              touch "$TEMP/.env.local"
-              echo "⚠ Aucun .env.local dans current — fichier vide créé"
+              echo "❌ $DEPLOY_PATH/current/.env.local introuvable : DEPLOY_PATH incorrect ? Arrêt avant toute modification."
+              exit 1
             fi
 
             ENV_FILE="$TEMP/.env.local"
@@ -252,12 +252,20 @@ jobs:
               echo "✓ NEXT_PUBLIC_SITE_URL écrit"
             fi
 
-            # ── Inject Digital Products env ────────────────────────────────
-            grep -v -E '^(DUERP_PDF_PRIVATE_PATH|DIGITAL_DUERP_SALES_ENABLED|DOCUMENT_STORE_ENABLED)=' "$ENV_FILE" > "${ENV_FILE}.tmp" || true
-            mv "${ENV_FILE}.tmp" "$ENV_FILE"
-            printf 'DUERP_PDF_PRIVATE_PATH=%s\n' "${DUERP_PDF_PRIVATE_PATH:-/var/www/projects/juriste-droit-du-travail/private-products/duerp-modele.pdf}" >> "$ENV_FILE"
-            printf 'DIGITAL_DUERP_SALES_ENABLED=%s\n' "${DIGITAL_DUERP_SALES_ENABLED:-false}" >> "$ENV_FILE"
-            printf 'DOCUMENT_STORE_ENABLED=%s\n' "${DOCUMENT_STORE_ENABLED:-false}" >> "$ENV_FILE"
+            # ── Digital Products env : un secret vide conserve la valeur existante ──
+            set_env() {
+              local n="$1" v="$2" d="$3"
+              if [ -n "$v" ]; then
+                grep -v -E "^${n}=" "$ENV_FILE" > "${ENV_FILE}.tmp" || true
+                mv "${ENV_FILE}.tmp" "$ENV_FILE"
+                printf '%s=%s\n' "$n" "$v" >> "$ENV_FILE"
+              elif ! grep -q -E "^${n}=" "$ENV_FILE"; then
+                printf '%s=%s\n' "$n" "$d" >> "$ENV_FILE"
+              fi
+            }
+            set_env DUERP_PDF_PRIVATE_PATH "${DUERP_PDF_PRIVATE_PATH:-}" "/var/www/projects/juriste-droit-du-travail/private-products/duerp-modele.pdf"
+            set_env DIGITAL_DUERP_SALES_ENABLED "${DIGITAL_DUERP_SALES_ENABLED:-}" "false"
+            set_env DOCUMENT_STORE_ENABLED "${DOCUMENT_STORE_ENABLED:-}" "false"
             echo "✓ Variables Digital Products écrites"
 
             # ── Inject PostgreSQL + Session ────────────────────────────────
@@ -274,6 +282,13 @@ jobs:
             else
               echo "⚠ POSTGRES_PASSWORD absent"
             fi
+
+            # ── Repli : variables PostgreSQL absentes -> lues dans .env.local ──
+            for v in POSTGRES_HOST POSTGRES_PORT POSTGRES_DATABASE POSTGRES_USER POSTGRES_PASSWORD; do
+              if [ -z "${!v:-}" ]; then
+                export "$v=$(grep -E "^${v}=" "$ENV_FILE" | tail -1 | cut -d= -f2-)"
+              fi
+            done
 
             # ── Install deps on server (native modules compiled for VPS) ──
             echo "=== [2/6] npm ci sur le serveur ==="
