@@ -358,19 +358,14 @@ jobs:
               for PID in $PIDS; do
                 ps -o pid=,ppid=,user=,cmd= -p "$PID" 2>/dev/null || true
                 PPID_=$(ps -o ppid= -p "$PID" 2>/dev/null | tr -d ' ' || true)
-                if [ -n "$PPID_" ] && [ "$PPID_" != "1" ] && [ "$PPID_" != "0" ]; then
+                # VPS partagé : ne jamais tuer le démon PM2 (il supervise d'autres sites)
+                if [ -n "$PPID_" ] && [ "$PPID_" != "1" ] && [ "$PPID_" != "0" ] && ! ps -o cmd= -p "$PPID_" 2>/dev/null | grep -qi 'pm2'; then
                   echo "  parent :"
                   ps -o pid=,ppid=,user=,cmd= -p "$PPID_" 2>/dev/null || true
                   kill -9 "$PPID_" 2>/dev/null || true
                 fi
                 kill -9 "$PID" 2>/dev/null || true
               done
-              # Au bout de 6 essais : tue tous les démons PM2 (un autre démon résurrecte l'app)
-              if [ "$i" -ge 6 ]; then
-                echo "  ⚠ Fallback : pkill des démons PM2 parasites"
-                pkill -9 -f 'PM2 v' 2>/dev/null || true
-                pkill -9 -f 'pm2.*God Daemon' 2>/dev/null || true
-              fi
               sleep 2
             done
 
