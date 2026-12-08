@@ -311,22 +311,28 @@ jobs:
             # Migrations idempotentes (IF NOT EXISTS / ON CONFLICT DO UPDATE) —
             # une vraie erreur SQL doit stopper le déploiement (set -eo pipefail
             # en tête de script), donc aucun `|| echo` ne doit masquer un échec ici.
-            if [ -f "$TEMP/migrate_payment_gated.sql" ]; then
-              PGPASSWORD="${POSTGRES_PASSWORD}" psql -v ON_ERROR_STOP=1 -h "${POSTGRES_HOST:-127.0.0.1}" -p "${POSTGRES_PORT:-5432}" -U "${POSTGRES_USER}" -d "${POSTGRES_DATABASE}" -f "$TEMP/migrate_payment_gated.sql"
-              echo "✓ Migration payment exécutée"
-            fi
-            if [ -f "$TEMP/supabase/migration-digital-products.sql" ]; then
-              PGPASSWORD="${POSTGRES_PASSWORD}" psql -v ON_ERROR_STOP=1 -h "${POSTGRES_HOST:-127.0.0.1}" -p "${POSTGRES_PORT:-5432}" -U "${POSTGRES_USER}" -d "${POSTGRES_DATABASE}" -f "$TEMP/supabase/migration-digital-products.sql"
-              echo "✓ Migration digital products exécutée"
-            else
-              echo "⚠ Pas de fichier migration digital — ignoré"
-            fi
-            if [ -f "$TEMP/supabase/migration-document-marketplace.sql" ]; then
-              PGPASSWORD="${POSTGRES_PASSWORD}" psql -v ON_ERROR_STOP=1 -h "${POSTGRES_HOST:-127.0.0.1}" -p "${POSTGRES_PORT:-5432}" -U "${POSTGRES_USER}" -d "${POSTGRES_DATABASE}" -f "$TEMP/supabase/migration-document-marketplace.sql"
-              echo "✓ Migration document marketplace exécutée"
-            else
-              echo "⚠ Pas de fichier migration marketplace — ignoré"
-            fi
+            # Les migrations sont idempotentes. Cas connu sur ce VPS : l'utilisateur applicatif
+            # n'a pas CREATE sur le schéma public (PG15+), donc `CREATE TABLE IF NOT EXISTS`
+            # échoue même quand la table existe. On tolère UNIQUEMENT cette erreur, et seulement
+            # si la table témoin existe déjà ; toute autre erreur SQL stoppe le déploiement.
+            PSQL_ARGS=(-X -v ON_ERROR_STOP=1 -h "${POSTGRES_HOST:-127.0.0.1}" -p "${POSTGRES_PORT:-5432}" -U "${POSTGRES_USER}" -d "${POSTGRES_DATABASE}")
+            run_migration() {
+              local file="$1" label="$2" witness="$3"
+              if [ ! -f "$file" ]; then echo "⚠ Pas de fichier migration $label — ignoré"; return 0; fi
+              local out rc=0
+              out=$(PGPASSWORD="${POSTGRES_PASSWORD}" psql "${PSQL_ARGS[@]}" -f "$file" 2>&1) || rc=$?
+              if [ "$rc" -eq 0 ]; then echo "✓ Migration $label exécutée"; return 0; fi
+              if echo "$out" | grep -q "permission denied for schema public" \
+                 && [ "$(PGPASSWORD="${POSTGRES_PASSWORD}" psql "${PSQL_ARGS[@]}" -At -c "select to_regclass('public.${witness}') is not null")" = "t" ]; then
+                echo "⚠ Migration $label ignorée : droit CREATE absent sur le schéma public, mais la table '$witness' existe déjà (schéma déjà appliqué)."
+                return 0
+              fi
+              echo "❌ Migration $label en échec :"; echo "$out" | tail -15
+              return 1
+            }
+            run_migration "$TEMP/migrate_payment_gated.sql" "payment" "payments"
+            run_migration "$TEMP/supabase/migration-digital-products.sql" "digital products" "digital_products"
+            run_migration "$TEMP/supabase/migration-document-marketplace.sql" "document marketplace" "document_categories"
 
             # ── Atomic swap via mv (instant) — old dir deleted later ───────
             echo "=== [5/6] Swap atomique ==="
